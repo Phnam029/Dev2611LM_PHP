@@ -1,19 +1,25 @@
 <?php
 
-const TEN_TRUNG_TAM = 'Trung tam dao tao Devmaster';
-const KHAU_HIEU = 'Learn to work - Hoc de lam duoc viec';
-const NAM_THANH_LAP = '2015';
-const DIA_CHI = 'Ha Noi, Viet Nam';
+declare(strict_types=1);
 
+// ===== Các hằng số dùng chung của dự án =====
+const TEN_TRUNG_TAM = 'Trung tâm đào tạo DevMaster';
+const KHAU_HIEU = 'Learn To Work - Học để làm được việc';
+const NAM_THANH_LAP = 2015;
+const DIA_CHI = 'Hà Nội, Việt Nam';
 
-const DIEM_DAT = 60;              // tổng điểm từ 60% trở lên là đạt
-const TY_TRONG_THUC_HANH = 0.5; // điểm thi thực hành tính 50%
-const TY_TRONG_QUA_TRINH = 0.5;  // điểm quá trình tính 50%
-
-
-const TY_LE_GIAM_DANG_KY_SOM = '0.10';
+const TY_LE_GIAM_DANG_KY_SOM = 0.10;
 const PHI_TAI_LIEU = 200_000;
 
+const DIEM_DAT = 60;
+const TY_TRONG_THUC_HANH = 0.5;
+const TY_TRONG_QUA_TRINH = 0.5;
+
+/** Thoát ký tự đặc biệt để hiển thị an toàn ra HTML. */
+function h(?string $giaTri): string
+{
+    return htmlspecialchars($giaTri ?? '', ENT_QUOTES, 'UTF-8');
+}
 
 /** Định dạng số tiền kiểu Việt Nam: 12500000 -> "12.500.000 đ". */
 function dinhDangTien(int|float $soTien): string
@@ -67,13 +73,16 @@ function dinhDangSo(float $so, int $soLe = 2): string
 {
     return number_format($so, $soLe, ',', '.');
 }
+
+// ===== Hàm xử lý chuỗi (bổ sung ở bài CB03) =====
+
+/** Bỏ dấu tiếng Việt: "Đặng Quốc Huy" -> "Dang Quoc Huy". */
 function boDauTiengViet(string $chuoi): string
 {
     $co = mb_str_split('àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđ');
-    $khong = mb_str_split('aaaaaaaaaaaaaaaaaeeeeeeeeeeeiiiiiooooooooooooooooouuuuuuuuuuyyyyyd');
+    $khong = mb_str_split('aaaaaaaaaaaaaaaaaeeeeeeeeeeeiiiiiooooooooooooooooouuuuuuuuuuuyyyyyd');
     $bang = array_combine($co, $khong);
     $bang += array_combine(array_map('mb_strtoupper', $co), array_map('strtoupper', $khong));
-
     return strtr($chuoi, $bang);
 }
 
@@ -84,6 +93,7 @@ function taoSlug(string $chuoi): string
     return trim((string) $slug, '-');
 }
 
+/** Chuẩn hóa họ tên: bỏ khoảng trắng thừa, viết hoa chữ cái đầu mỗi từ. */
 function chuanHoaHoTen(string $hoTen): string
 {
     $gon = trim((string) preg_replace('/\s+/u', ' ', $hoTen));
@@ -96,7 +106,6 @@ function vietTatHoTen(string $hoTen): string
     $tu = explode(' ', chuanHoaHoTen($hoTen));
     $ten = array_pop($tu);
     $chuCai = array_map(fn(string $t): string => mb_substr($t, 0, 1) . '.', $tu);
-
     return $chuCai === [] ? $ten : implode('', $chuCai) . ' ' . $ten;
 }
 
@@ -106,12 +115,9 @@ function cheEmail(?string $email): string
     if ($email === null || !str_contains($email, '@')) {
         return 'Chưa cập nhật';
     }
-
     [$truocAt, $sauAt] = explode('@', $email, 2);
     return mb_substr($truocAt, 0, 2) . '***@' . $sauAt;
 }
-
-// ====== Bước 3: Kiểm tra dữ liệu nhập ======
 
 function laEmailHopLe(string $email): bool
 {
